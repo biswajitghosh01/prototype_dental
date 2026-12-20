@@ -1,34 +1,81 @@
+<div align="center">
+
 # SmileCraft Dental Studio
 
-A small, responsive, static dental-clinic demo built with plain HTML and CSS.
-It does not require a build step, package manager, or application server. The
-clinic images are loaded from Unsplash and require an internet connection.
+**A responsive, static demo website for a dental clinic.**
 
-## Run locally
+Introduce clinic services, share verified information, and give prospective
+patients a starting point for a general enquiry.
 
-From the project directory:
+![HTML5](https://img.shields.io/badge/HTML5-static-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-responsive-1572B6?logo=css3&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Nginx-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+
+</div>
+
+---
+
+## Contents
+
+- [What's included](#whats-included)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Docker](#docker)
+- [Ubuntu Server deployment](#ubuntu-server-deployment)
+- [Windows Server deployment](#windows-server-deployment)
+- [Project layout](#project-layout)
+- [Before publishing](#before-publishing)
+- [License](#license)
+
+---
+
+## What's included
+
+- Responsive landing page with navigation and clinic information sections.
+- Illustrative dental services and a simple visit journey.
+- Contact section with a labelled demo appointment enquiry form.
+- Docker image that serves the static site using Nginx.
+- Redirect rules for legacy demo URLs on hosts that support `_redirects`.
+- Deployment instructions for Docker, Ubuntu Server, and Windows Server.
+
+The clinic images are loaded from Unsplash and require an internet connection.
+They are illustrative only and do not represent a real clinic.
+
+## Tech stack
+
+- HTML5
+- CSS3
+- Nginx (Docker deployment)
+
+There is no build step, package manager, application server, or database.
+
+## Quick start
+
+From the project directory, start Python's built-in static web server:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-On Windows, use `py -m http.server 8000`. Open <http://localhost:8000>.
+On Windows, run `py -m http.server 8000`. Open <http://localhost:8000>.
 
-## Deploy with Docker
+## Docker
 
-Install Docker Engine or Docker Desktop, then run these commands:
+Install Docker Engine or Docker Desktop, then build and start the container from
+the project directory:
 
 ```sh
 docker build -t smilecraft-dental .
 docker run -d --name smilecraft-dental --restart unless-stopped -p 8080:80 smilecraft-dental
 ```
 
-Open <http://localhost:8080>, or `http://SERVER_ADDRESS:8080` on a remote
-server. Allow inbound TCP port 8080 in the server firewall or cloud network
-rules if it is exposed directly. For public production use, put the site behind
-a reverse proxy with HTTPS.
+Open <http://localhost:8080>. On a remote server, use
+`http://SERVER_ADDRESS:8080` and allow inbound TCP port 8080 in the server and
+cloud firewalls. For public production use, serve the site through a reverse
+proxy with HTTPS instead of exposing an unencrypted port.
 
-To publish changes, rebuild and replace the container:
+To publish changes after editing the files:
 
 ```sh
 docker build -t smilecraft-dental .
@@ -37,109 +84,147 @@ docker rm smilecraft-dental
 docker run -d --name smilecraft-dental --restart unless-stopped -p 8080:80 smilecraft-dental
 ```
 
-## Deploy to Ubuntu Server with Nginx
+## Ubuntu Server deployment
 
-1. Connect over SSH and install Nginx:
+These steps serve the static files directly with Nginx.
 
-   ```sh
-   sudo apt update
-   sudo apt install -y nginx
-   ```
+### 1. Install Nginx
 
-2. Copy the site files:
+Connect to the server over SSH, then install Nginx:
 
-   ```sh
-   sudo mkdir -p /var/www/smilecraft-dental
-   sudo cp index.html styles.css /var/www/smilecraft-dental/
-   sudo chown -R www-data:www-data /var/www/smilecraft-dental
-   ```
+```sh
+sudo apt update
+sudo apt install -y nginx
+```
 
-3. Create an Nginx site configuration. Replace `example.com` with the domain,
-   or use `_` to serve the default server IP:
+### 2. Copy the site files
 
-   ```sh
-   sudo tee /etc/nginx/sites-available/smilecraft-dental >/dev/null <<'EOF'
-   server {
-       listen 80;
-       listen [::]:80;
-       server_name example.com;
-       root /var/www/smilecraft-dental;
-       index index.html;
+Run these commands from the project directory:
 
-       location / {
-           try_files $uri $uri/ =404;
-       }
-   }
-   EOF
-   ```
+```sh
+sudo mkdir -p /var/www/smilecraft-dental
+sudo cp index.html styles.css /var/www/smilecraft-dental/
+sudo chown -R www-data:www-data /var/www/smilecraft-dental
+```
 
-4. Enable and validate the site:
+### 3. Configure the Nginx site
 
-   ```sh
-   sudo ln -sfn /etc/nginx/sites-available/smilecraft-dental /etc/nginx/sites-enabled/smilecraft-dental
-   sudo nginx -t
-   sudo systemctl reload nginx
-   ```
+Replace `example.com` with the domain name, or use `_` to serve the default
+site for the server IP:
 
-   If another site already claims the same host and IP, disable the conflicting
-   default site or configure a distinct hostname. If UFW is enabled:
+```sh
+sudo tee /etc/nginx/sites-available/smilecraft-dental >/dev/null <<'EOF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com;
+    root /var/www/smilecraft-dental;
+    index index.html;
 
-   ```sh
-   sudo ufw allow 'Nginx Full'
-   ```
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+EOF
+```
 
-5. Point the domain DNS to the server and use Certbot to configure HTTPS before
-   public production use:
+### 4. Enable and test the site
 
-   ```sh
-   sudo apt install -y certbot python3-certbot-nginx
-   sudo certbot --nginx -d example.com
-   ```
+```sh
+sudo ln -sfn /etc/nginx/sites-available/smilecraft-dental /etc/nginx/sites-enabled/smilecraft-dental
+sudo nginx -t
+sudo systemctl reload nginx
+```
 
-Later changes can be published by copying `index.html` and `styles.css` again;
-Nginx does not normally need to reload for static-file changes.
+If another site already uses the same IP and hostname-less binding, disable the
+default site or configure distinct hostnames before reloading Nginx. If UFW is
+enabled, allow web traffic:
 
-## Deploy to Windows Server with IIS
+```sh
+sudo ufw allow 'Nginx Full'
+```
 
-1. In **Server Manager**, add the **Web Server (IIS)** role and enable
-   **Static Content**. Alternatively, run this in an elevated PowerShell:
+### 5. Configure HTTPS
 
-   ```powershell
-   Install-WindowsFeature Web-Server, Web-Static-Content -IncludeManagementTools
-   ```
+Point the domain's DNS records to the server, then install Certbot and request
+a certificate:
 
-2. Create `C:\inetpub\smilecraft-dental` and copy `index.html` and `styles.css`
-   into that folder.
+```sh
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d example.com
+```
 
-3. In **Internet Information Services (IIS) Manager**, choose **Sites** →
-   **Add Website** and configure:
+To update the site later, copy the changed `index.html` and `styles.css` to
+`/var/www/smilecraft-dental`. Nginx does not normally need to be reloaded for
+static-file changes.
 
-   - **Site name:** `SmileCraft Dental Studio`
-   - **Physical path:** `C:\inetpub\smilecraft-dental`
-   - **Binding type:** `http`
-   - **IP address:** the server address or **All Unassigned**
-   - **Port:** `80`, or another available port
-   - **Host name:** the configured domain, if applicable
+## Windows Server deployment
 
-4. Allow inbound TCP traffic on the chosen port through Windows Firewall and
-   cloud firewalls. Open `http://SERVER_ADDRESS/` or the configured domain.
-   If IIS does not select `index.html` automatically, add it under **Default
-   Document**.
+These steps use Internet Information Services (IIS) to serve the static files.
 
-5. Point DNS to the server and add a valid TLS certificate in IIS (**Bindings**
-   → **Add** → `https`) before public production use.
+### 1. Install IIS
+
+In **Server Manager**, choose **Add roles and features** and install the
+**Web Server (IIS)** role with **Static Content** enabled. Alternatively, run
+this from an elevated PowerShell prompt:
+
+```powershell
+Install-WindowsFeature Web-Server, Web-Static-Content -IncludeManagementTools
+```
+
+### 2. Copy the site files
+
+Create `C:\inetpub\smilecraft-dental` and copy `index.html` and `styles.css`
+into that folder. Keep the two files together.
+
+### 3. Add an IIS website
+
+Open **Internet Information Services (IIS) Manager**, right-click **Sites**,
+and choose **Add Website**. Configure:
+
+- **Site name:** `SmileCraft Dental Studio`
+- **Physical path:** `C:\inetpub\smilecraft-dental`
+- **Binding type:** `http`
+- **IP address:** the server address or **All Unassigned**
+- **Port:** `80` (choose another port if it is already in use)
+- **Host name:** your domain, if configured
+
+If IIS does not select `index.html` automatically, open the site's **Default
+Document** feature and add `index.html`.
+
+### 4. Allow web traffic and verify
+
+Ensure Windows Firewall and any cloud firewall allow inbound TCP traffic on the
+chosen port. Browse to `http://SERVER_ADDRESS/` or the configured domain.
+
+### 5. Configure HTTPS
+
+For public use, point the domain's DNS to the server and bind a valid TLS
+certificate in IIS (**Bindings** → **Add** → `https`). Replace the files in the
+site's physical path when publishing updates.
+
+## Project layout
+
+```text
+.
+├── Dockerfile
+├── README.md
+├── _redirects
+├── index.html
+└── styles.css
+```
 
 ## Before publishing
 
-- Replace all fictional clinic details, clinician claims, contact details,
-  treatment descriptions, and sample links with information approved by the
-  clinic.
-- Use only images that the clinic has permission to publish.
-- The appointment form is a demo only: it displays an alert and does not send
-  or store enquiries.
-- Use an appropriate secure backend and privacy notice before collecting real
-  patient or health information.
-- Configure HTTPS and complete clinical, legal, and accessibility review.
+- Replace fictional clinic details, placeholder contact information, clinician
+  descriptions, and treatment details with accurate, clinic-approved content.
+- Use only images the clinic has permission to publish.
+- The appointment form is a demo only: it displays a notice and does not send
+  or store enquiries. Do not enter real patient or health information.
+- Connect an appropriate secure backend and provide a suitable privacy notice
+  before collecting any patient information.
+- Have clinical claims reviewed by qualified clinicians and configure HTTPS
+  before making the site publicly available.
 
 ## License
 
