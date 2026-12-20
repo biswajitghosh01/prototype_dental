@@ -15,15 +15,17 @@
       FICTIONAL DEMONSTRATION WEBSITE • Replace all details with client-approved
       information
     </div>
-    <header class="container nav">
-      <a class="brand" href="#"
-        >Smile<span style="color: #168a80">Craft</span></a
-      >
-      <nav class="navlinks">
-        <a href="#services">Treatments</a><a href="#about">About</a
-        ><a href="#contact">Contact</a>
-      </nav>
-      <a class="btn" href="#contact">Request an appointment</a>
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="./" aria-label="SmileCraft Dental Studio home"
+          >Smile<span style="color: #168a80">Craft</span></a
+        >
+        <nav class="navlinks" aria-label="Main navigation">
+          <a href="#services">Treatments</a><a href="#about">About</a
+          ><a href="#contact">Contact</a>
+        </nav>
+        <a class="btn" href="#contact">Request an appointment</a>
+      </div>
     </header>
     <section
       class="hero"
@@ -54,6 +56,8 @@
           <img
             src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1100&q=85"
             alt="Dental clinic treatment room"
+            loading="eager"
+            decoding="async"
           />
           <div class="caption">
             A calm, clear introduction to your clinic and services.
@@ -61,7 +65,6 @@
         </div>
       </div>
     </section>
-    <<<<<<< HEAD
     <section class="section" id="services">
       <div class="container">
         <div class="section-head">
@@ -100,52 +103,14 @@
         </div>
       </div>
     </section>
-    =======
-    <section class="section" id="services">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow" style="color: #168a80">Explore services</div>
-          <h2>Care information, made easy to find.</h2>
-          <p class="muted">
-            Use this section to explain the treatments your qualified clinicians
-            actually provide.
-          </p>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <div class="icon">✦</div>
-            <h3>Preventive care</h3>
-            <p class="muted">
-              Routine check-ups and oral hygiene guidance. Replace with approved
-              clinic service details.
-            </p>
-          </article>
-          <article class="card">
-            <div class="icon">✦</div>
-            <h3>Restorative dentistry</h3>
-            <p class="muted">
-              Information about restorative services offered by the clinic, with
-              appropriate clinical review.
-            </p>
-          </article>
-          <article class="card">
-            <div class="icon">✦</div>
-            <h3>Cosmetic dentistry</h3>
-            <p class="muted">
-              Explain available cosmetic treatments without guaranteeing
-              outcomes.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-    >>>>>>> 773bd349478fec6ec4d536c506e6af0a0f982d43
     <section class="section alt" id="about">
       <div class="container split">
         <img
           class="photo"
           src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1000&q=85"
           alt="Modern clinic interior"
+          loading="lazy"
+          decoding="async"
         />
         <div>
           <div class="eyebrow" style="color: #168a80">About the clinic</div>
@@ -164,7 +129,7 @@
         </div>
       </div>
     </section>
-    <section class="section" id="services">
+    <section class="section" id="visit">
       <div class="container">
         <div class="section-head">
           <div class="eyebrow" style="color: #168a80">
@@ -227,18 +192,29 @@
               );
             "
           >
-            <input required placeholder="Your name" /><input
-              required
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" required />
+            <label for="phone">Phone number</label>
+            <input
+              id="phone"
+              name="phone"
               type="tel"
-              placeholder="Phone number"
-            /><select>
-              <option>Choose a general enquiry</option>
-              <option>General appointment enquiry</option>
-              <option>Clinic information</option></select
-            ><textarea
-              placeholder="Message (do not include medical or sensitive details)"
-            ></textarea
-            ><button type="submit">Submit demo enquiry</button>
+              autocomplete="tel"
+              required
+            />
+            <label for="enquiry-type">General enquiry</label>
+            <select id="enquiry-type" name="enquiry-type" required>
+              <option value="" disabled selected>Choose a general enquiry</option>
+              <option value="appointment">General appointment enquiry</option>
+              <option value="clinic">Clinic information</option>
+            </select>
+            <label for="message">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              placeholder="Do not include medical or sensitive details"
+            ></textarea>
+            <button type="submit">Submit demo enquiry</button>
           </form>
         </div>
       </div>
